@@ -1,0 +1,2 @@
+model,family,task,threshold,val_f1,test_f1,test_precision,test_recall,test_recall_onset,test_mae,test_f1_peak,test_f1_rain,fit_seconds
+random_forest,tree,ratio,0.6056,0.6425454514630439,0.6277483764427682,0.5412098426666642,0.7472290276636324,0.5951451510064931,0.15282711386680603,0.673335722227214,0.658074142894346,36.4

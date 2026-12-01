@@ -1,0 +1,164 @@
+{
+  "db": "data\\duck\\bkk_traffic_features_clean.duckdb",
+  "table": "gold.ml_features_15m",
+  "target": "target_ratio",
+  "seed": 42,
+  "target_mode": "avg3",
+  "min_target_obs": 2,
+  "rows": {
+    "train": 1000000,
+    "valid": 500000,
+    "test": 1000000
+  },
+  "features": [
+    "speed_kmh",
+    "ratio",
+    "congestion_level",
+    "is_congested",
+    "n_obs",
+    "speed_lag_15m",
+    "speed_lag_30m",
+    "speed_lag_45m",
+    "speed_lag_60m",
+    "ratio_lag_15m",
+    "ratio_lag_30m",
+    "ratio_lag_45m",
+    "ratio_lag_60m",
+    "speed_diff_15m",
+    "speed_diff_30m",
+    "ratio_diff_15m",
+    "speed_roll_mean_1h",
+    "speed_roll_std_1h",
+    "ratio_roll_mean_1h",
+    "congested_slots_last_1h",
+    "hist_avg_speed_t",
+    "hist_avg_ratio_t",
+    "hist_pct_congested_t",
+    "hist_avg_speed_t60",
+    "hist_avg_ratio_t60",
+    "hist_pct_congested_t60",
+    "speed_vs_hist_t",
+    "ratio_vs_hist_t",
+    "downstream_avg_ratio_t",
+    "downstream_min_ratio_t",
+    "downstream_avg_speed_t",
+    "downstream_pct_congested_t",
+    "downstream_n_active_t",
+    "district_avg_ratio_t",
+    "district_pct_congested_t",
+    "district_avg_speed_t",
+    "precip_mm",
+    "precip_3h_mm",
+    "precip_6h_mm",
+    "temp_c",
+    "rain_bin",
+    "is_rainy_gt_1mm",
+    "is_rain_x_rush",
+    "hour",
+    "minute",
+    "target_hour",
+    "target_minute",
+    "target_hour_sin",
+    "target_hour_cos",
+    "dow",
+    "dow_sin",
+    "dow_cos",
+    "day_type",
+    "is_weekend",
+    "is_friday",
+    "is_holiday",
+    "is_bank_holiday",
+    "is_working_day",
+    "is_payday",
+    "is_school_term",
+    "is_friday_evening",
+    "is_payday_evening",
+    "free_flow_kmh",
+    "length_m",
+    "lat",
+    "lon",
+    "inbound_outbound",
+    "n_downstream",
+    "district",
+    "weather_point",
+    "train_flood_reports",
+    "train_flood_per_sq_km",
+    "train_traffic_per_sq_km",
+    "traffy_flood_last_1h",
+    "traffy_flood_last_3h",
+    "traffy_flood_last_6h",
+    "traffy_traffic_last_1h",
+    "traffy_traffic_last_3h"
+  ],
+  "excluded": [
+    "available_time",
+    "date",
+    "event_time",
+    "flag_incomplete_day",
+    "flag_jump_gt_60",
+    "flag_ratio_gt_1_2",
+    "new_onset",
+    "seg_id",
+    "split",
+    "target_congested",
+    "target_ratio",
+    "target_speed_kmh",
+    "target_ts",
+    "ts"
+  ],
+  "models_on": {
+    "B0_persistence": [
+      true,
+      null
+    ],
+    "B1_hist": [
+      true,
+      null
+    ],
+    "linear_ols": [
+      true,
+      500000
+    ],
+    "ridge": [
+      true,
+      500000
+    ],
+    "lasso": [
+      true,
+      300000
+    ],
+    "elastic_net": [
+      true,
+      300000
+    ],
+    "decision_tree": [
+      true,
+      1000000
+    ],
+    "random_forest": [
+      true,
+      300000
+    ],
+    "extra_trees": [
+      true,
+      300000
+    ],
+    "hist_gbm": [
+      true,
+      1000000
+    ],
+    "lightgbm": [
+      true,
+      1000000
+    ],
+    "mlp": [
+      true,
+      500000
+    ],
+    "knn": [
+      true,
+      50000
+    ]
+  },
+  "errors": {}
+}

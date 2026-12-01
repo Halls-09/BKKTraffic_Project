@@ -1,0 +1,232 @@
+feature,value
+num__hist_ratio,0.09495892
+num__hist_level,-0.040074956
+cat__from_point_type_infrequent_sklearn,0.026676478
+cat__to_point_type_motorway triangle,-0.022607803
+cat__hour_x_workday_7_1,-0.022385491
+num__ff_speed,-0.021228023
+cat__from_point_type_motorway triangle,-0.02069109
+cat__target_hour_7.0,-0.01965382
+cat__hour_x_workday_6_1,-0.018932201
+cat__target_dow_6.0,-0.018030833
+cat__to_point_type_motorway entrance,0.017595338
+cat__target_dow_7.0,0.017096132
+cat__from_point_type_motorway entrance,0.01523364
+cat__to_point_type_bridge,-0.014126053
+cat__to_point_type_toll plaza,0.013457363
+cat__from_point_type_motorway exit,0.013131063
+cat__to_point_type_motorway exit,0.0131170945
+cat__hour_x_workday_9_0,-0.013034708
+cat__target_hour_6.0,-0.012968014
+num__district_ratio_lag0,0.012921068
+cat__to_point_type_intermediate node,0.012196046
+cat__from_point_type_place name,-0.011862682
+num__missingindicator_level_lag0,-0.011759554
+num__missingindicator_speed_lag0,-0.011759554
+cat__to_point_type_place name,-0.010678582
+num__target_slot_cos,0.010430504
+cat__hour_x_workday_20_1,0.010253067
+cat__hour_x_workday_10_1,0.010008883
+cat__hour_x_workday_9_1,0.009685545
+cat__target_hour_5.0,-0.009469975
+cat__hour_x_workday_10_0,-0.0094258515
+cat__target_hour_8.0,-0.009176656
+cat__hour_x_workday_15_0,0.008957335
+cat__from_point_type_intermediate node,0.008861563
+cat__from_point_type_bridge,-0.008852099
+cat__hour_x_workday_22_1,0.008776633
+num__hist_n,-0.007852496
+num__speed_lag0,0.007446846
+cat__hour_x_workday_14_0,0.0073100417
+num__level_lag0,0.0072879484
+cat__to_point_type_motorway junction,0.007209708
+cat__from_point_type_roundabout,-0.0071468907
+cat__hour_x_workday_20_0,-0.0071010934
+cat__hour_x_workday_15_1,-0.006954151
+num__ratio_max_1h,-0.0067706946
+cat__to_point_type_flyover,0.006420382
+cat__from_point_type_T-junction,-0.006310351
+cat__target_hour_22.0,0.006217332
+cat__hour_x_workday_5_1,-0.006088782
+cat__hour_x_workday_6_0,0.006071752
+cat__hour_x_workday_21_1,0.005984855
+cat__target_hour_4.0,0.0059454255
+cat__target_dow_1.0,0.0059197685
+cat__from_point_type_motorway intersection,-0.0059197387
+num__hist_ratio_std,-0.005706441
+num__missingindicator_flag_jump_lag0,0.005585832
+num__missingindicator_covered_min_lag0,0.00558583
+num__missingindicator_n_sublinks_lag0,0.0055858293
+num__missingindicator_n_snaps_lag0,0.0055841976
+num__missingindicator_ratio_lag0,0.0055821617
+cat__target_hour_20.0,0.005507084
+cat__to_point_type_T-junction,-0.005501967
+cat__road_class_3rd class road,-0.0054139323
+cat__hour_x_workday_19_1,0.0054058395
+cat__from_point_type_underpass,0.0052989144
+cat__road_class_1st class road,0.0052127005
+cat__from_point_type_cross-roads,-0.0052048215
+cat__from_point_type_connection,-0.0051982887
+cat__hour_x_workday_1_0,0.005052969
+cat__to_point_type_cross-roads,-0.0049902145
+num__ratio_lag3,0.004960039
+cat__target_hour_13.0,0.0049270927
+num__ratio_lag1,0.0049262242
+cat__to_point_type_underpass,-0.004830022
+num__ratio_target_1d,0.0046797106
+cat__to_point_type_distance marker,0.0046706013
+cat__hour_x_workday_4_0,0.0046297647
+cat__hour_x_workday_19_0,-0.0046276497
+cat__to_point_type_connection,-0.0046206084
+cat__hour_x_workday_16_0,0.004613931
+cat__hour_x_workday_8_0,-0.0045646103
+num__ratio_lag2,0.0045054206
+cat__target_dow_3.0,-0.0044958927
+num__ratio_target_7d,0.00440377
+num__rain_6h,-0.0043920954
+cat__target_hour_23.0,0.0043404805
+cat__hour_x_workday_14_1,-0.004198446
+num__missingindicator_district_ratio_lag0,-0.0041838903
+cat__from_point_type_traffic lights,-0.00416744
+num__ratio_lag0,0.004153289
+num__missingindicator_down1_n,-0.004117618
+num__is_day_before_off,-0.0040263645
+cat__from_point_type_flyover,0.0039893626
+cat__from_point_type_distance marker,0.0038769455
+cat__from_point_type_motorway junction,0.0038179974
+num__road_ratio_lag0,0.0038027647
+num__last_ratio,0.0037519422
+cat__target_hour_18.0,0.0037451203
+cat__target_hour_21.0,0.003671867
+num__ratio_mean_1h,0.0035669983
+num__traffy_traffic_per_sq_km,0.003472795
+cat__target_hour_1.0,0.0034588175
+cat__hour_x_workday_5_0,-0.003429239
+cat__hour_x_workday_0_1,0.0033758015
+num__rain_3h,-0.0033554381
+cat__hour_x_workday_8_1,-0.0032870234
+cat__to_point_type_exit,-0.0032454738
+cat__from_point_type_toll plaza,-0.00322918
+cat__target_hour_14.0,0.0031515087
+cat__hour_x_workday_23_0,0.0030959216
+cat__hour_x_workday_16_1,-0.0029823661
+cat__to_point_type_station,-0.0029789198
+num__ratio_lag5,0.002970042
+cat__hour_x_workday_21_0,-0.0028718272
+cat__target_hour_3.0,0.0028367785
+cat__hour_x_workday_7_0,0.0027932469
+num__is_working_day,0.002734727
+cat__hour_x_workday_12_1,0.0026577455
+num__ratio_lag4,0.0026110834
+cat__hour_x_workday_17_1,-0.0026055085
+cat__hour_x_workday_0_0,-0.002580119
+cat__target_hour_12.0,0.002503249
+num__target_slot_sin,0.00235055
+num__completeness_train_eval,0.0023386683
+num__is_weekend,-0.0023353307
+cat__hour_x_workday_13_0,0.0023320075
+cat__target_hour_2.0,0.0022717644
+cat__target_hour_19.0,0.0022699116
+num__missingindicator_ratio_mean_2h,0.002224625
+cat__from_point_type_border/frontier,-0.0022237229
+cat__hour_x_workday_22_0,-0.0021050621
+num__ratio_lag7,0.0020801316
+num__missingindicator_down2_ratio_lag0,0.0020570762
+num__minutes_since_obs,-0.0020367121
+cat__hour_x_workday_18_1,0.0020205444
+cat__target_hour_15.0,0.001982096
+cat__hour_x_workday_1_1,0.0018819218
+cat__from_point_type_nan,0.0017961181
+cat__to_point_type_nan,-0.0017850505
+cat__to_point_type_motorway intersection,-0.0017623955
+cat__hour_x_workday_11_0,-0.0017513818
+cat__hour_x_workday_18_0,0.0017373044
+cat__road_class_motorway,0.0017196985
+cat__target_hour_16.0,0.001711102
+num__missingindicator_down1_ratio_lag0,0.0017000487
+num__traffy_flood_per_day,-0.001697801
+cat__target_hour_17.0,-0.001655614
+num__missingindicator_up1_n,0.0015978594
+num__missingindicator_down2_n,0.0015975067
+num__issue_hour,-0.0015816322
+cat__hour_x_workday_4_1,0.001517414
+cat__road_class_2nd class road,-0.0014935639
+cat__hour_x_workday_3_0,0.001450932
+num__down1_ratio_mean_1h,0.0014209653
+cat__hour_x_workday_3_1,0.0013929934
+num__missingindicator_ratio_delta_45m,-0.0013802563
+num__ratio_delta_45m,0.0013626759
+num__down1_ratio_lag0,0.0013532108
+num__missingindicator_ratio_delta_15m,-0.0013311806
+num__n_obs_1h,-0.0012974609
+cat__to_point_type_traffic lights,0.0012602728
+num__ratio_mean_2h,0.0012203095
+num__missingindicator_up1_ratio_lag0,0.0011828896
+cat__hour_x_workday_23_1,0.0011301528
+cat__hour_x_workday_11_1,0.0011092077
+num__up1_ratio_mean_1h,0.0011000491
+num__ratio_lag6,0.001075212
+num__missingindicator_ratio_lag2,-0.0010597212
+cat__to_point_type_roundabout,-0.0010560253
+cat__to_point_type_border/frontier,0.0010090962
+num__traffy_traffic_per_day,-0.0009795901
+cat__target_dow_4.0,-0.0009727675
+cat__hour_x_workday_17_0,0.0008822093
+num__is_gov_payday,0.00087309984
+num__is_bank_holiday,0.000846186
+cat__target_hour_9.0,-0.00077842554
+num__missingindicator_hist_ratio,0.0007666112
+cat__hour_x_workday_2_0,0.000748016
+num__down1_n,0.00073454354
+num__is_holiday,-0.00073248276
+num__down2_ratio_lag0,0.00071149506
+num__median_sublinks,-0.0007089944
+num__down2_n,0.0006735525
+cat__target_hour_11.0,-0.00065058726
+num__missingindicator_ratio_target_1d,0.00063336175
+cat__hour_x_workday_13_1,0.000609499
+num__missingindicator_ratio_max_1h,0.00060486246
+num__missingindicator_ratio_min_1h,0.0006048157
+num__missingindicator_ratio_mean_1h,0.00060481357
+cat__target_hour_0.0,0.0005942612
+cat__hour_x_workday_12_0,-0.0005877149
+num__rain_1h,-0.0005870544
+cat__from_point_type_station,-0.0005535133
+num__is_friday,0.0005163072
+cat__target_hour_10.0,0.0005123668
+num__is_month_end_workday,-0.0004885979
+num__flag_jump_lag0,-0.00045199465
+num__missingindicator_down1_ratio_mean_1h,-0.0003988542
+cat__target_dow_2.0,0.00038256316
+num__missingindicator_ratio_lag4,0.000348291
+num__missingindicator_ratio_lag1,0.0003270808
+num__is_payday_25,0.00032485448
+num__up1_n,0.00031939876
+num__missingindicator_ratio_lag6,-0.00031100347
+num__missingindicator_ratio_lag7,0.00028246368
+num__temp_c,-0.00027719676
+num__target_slot,-0.0002729046
+num__is_self_loop,-0.00026936855
+num__ratio_delta_15m,-0.00025914327
+num__missingindicator_road_ratio_lag0,0.000246879
+num__missingindicator_ratio_lag5,0.0002352105
+num__missingindicator_minutes_since_obs,0.00023011706
+num__missingindicator_last_ratio,0.00022988272
+num__is_payday,0.00021322646
+num__n_obs_2h,-0.0002128103
+num__missingindicator_ratio_target_7d,0.00019518659
+cat__target_dow_5.0,0.00017740169
+cat__to_point_type_infrequent_sklearn,0.00017362829
+num__n_sublinks_lag0,-0.00014688328
+num__district_area_sqkm,0.00014389641
+num__covered_min_lag0,-0.00013761995
+num__up1_ratio_lag0,-0.00013477844
+num__n_snaps_lag0,0.00012162603
+num__missingindicator_length_m,-8.574117e-05
+num__length_m,8.283975e-05
+cat__hour_x_workday_2_1,-6.0554717e-05
+num__missingindicator_up1_ratio_mean_1h,4.2513002e-05
+num__ratio_min_1h,1.8257611e-05
+num__traffy_flood_per_sq_km,-1.3965909e-05
+num__missingindicator_ratio_lag3,1.0096006e-05
+num__is_school_term,0.0

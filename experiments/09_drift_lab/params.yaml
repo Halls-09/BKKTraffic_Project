@@ -1,0 +1,74 @@
+# 09_drift_lab (online): stream ทีละ 15 นาที -> โมเดลเรียนทันทีที่ผลจริงมาถึง -> ตรวจ drift แบบ streaming
+# -> มีสัญญาณเมื่อไรเปิดการแข่ง Champion / Challenger บนผลจริงที่ตามมา -> gate -> promote / keep
+# eval_hours, seed อ่านจาก configs/config.yaml
+
+data:
+  db: data/duck/bkk_traffic_features_clean.duckdb
+  # stream เริ่ม 27 ก.ค. (สัปดาห์ที่ 8): warm start ด้วย 1 มิ.ย. - 26 ก.ค. แล้ว stream 65 วัน (~6.5M แถว, RAM ~0.8 GB)
+  # ช่วง stream มี drift จริง: ก.ย. อัตราติดขึ้นเป็น 0.25-0.28 จาก ~0.23 ตอน warm start
+  stream_start: "2022-07-27"
+  warm_sample_frac: 0.03      # ~240k แถวก่อน stream_start, historical profile แบบ out-of-fold (features_2)
+
+stream:
+  label_delay_minutes: 60     # ผลของ [ts+60, ts+75) รู้ที่ ts+75 = ช้ากว่าเวลาออกพยากรณ์ (ts+15) 60 นาที
+  min_profile_obs: 2
+
+features:                     # feature ของ SGD (+ profile 5 ตัวที่คำนวณ online) — ชุดเดียวกับ 08
+  - ratio
+  - ratio_roll_mean_1h
+  - congested_slots_last_1h
+  - ratio_lag_15m
+  - ratio_diff_15m
+  - downstream_avg_ratio_t
+  - downstream_pct_congested_t
+  - district_avg_ratio_t
+  - district_pct_congested_t
+  - precip_mm
+  - precip_3h_mm
+  - target_hour_sin
+  - target_hour_cos
+  - is_weekend
+  - is_holiday
+  - free_flow_kmh
+
+models:
+  alpha: 1.0e-5
+  warm_eta0: 0.01
+  warm_epochs: 3
+  batch: 5000
+  online_slow_eta0: 0.001     # ~1,500 label ต่อรอบ: ช้า = ปรับตัวระดับสัปดาห์
+  online_fast_eta0: 0.01      # เร็ว = ปรับตัวระดับชั่วโมง-วัน แต่แกว่ง
+  recent_half_life_days: 7    # profile ที่ลืมของเก่า: น้ำหนักของข้อมูลลดลงครึ่งหนึ่งทุก 7 วัน
+  refit_days: 7               # Challenger "refit" ที่สร้างตอนเปิดการแข่ง: เทรนใหม่จากผลจริง 7 วันล่าสุด
+  refit_epochs: 3
+  refit_online_eta0: 0.002
+
+drift:
+  window_days: 7              # PSI เทียบ reference กับ 7 วันล่าสุด (เต็มสัปดาห์ = วันธรรมดา + เสาร์อาทิตย์ ไม่ drift หลอกตามวัน)
+  min_window_days: 2          # ยังไม่เตือนจนกว่าจะมีข้อมูล 2 วัน
+  psi_bins: 10
+  psi_moderate: 0.10          # เกณฑ์ทั่วไป: < 0.1 นิ่ง, 0.1-0.25 เริ่มเปลี่ยน, > 0.25 เปลี่ยนมาก
+  psi_major: 0.25
+  top_features: 10            # นับเฉพาะ feature ที่ |น้ำหนัก| ของ Champion เริ่มต้นสูงสุด 10 ตัว
+  exclude: [target_hour_sin, target_hour_cos, is_weekend, is_holiday]   # เปลี่ยนตามปฏิทินอยู่แล้ว ไม่ใช่ drift
+  min_major_features: 2       # feature สำคัญ PSI >= 0.25 อย่างน้อย 2 ตัว หรือ
+  any_psi: 0.50               # ตัวใดตัวหนึ่ง >= 0.5
+  score_psi: 0.25             # PSI ของคะแนนที่ Champion ทาย (ไม่ต้องรอ label)
+  label_shift: 0.03           # |อัตราติด 7 วันล่าสุด - reference| > 0.03
+  # Page-Hinkley บน x = log loss(Champion) - log loss(B2 frozen) ต่อรอบ (ช่วง 06-22):
+  # หักตารางเวลาออกเพื่อตัดผลกลางวัน/กลางคืน เหลือ "Champion แย่ลงกว่าปกติ"
+  ph_delta: 0.005             # ยอมให้แกว่งได้ต่อรอบ
+  ph_lambda: 0.5              # สะสมเกินนี้ = เตือน (~0.5 / 64 รอบต่อวัน = แย่ลงต่อเนื่อง ~0.008 ต่อรอบทั้งวัน)
+  ph_min_ticks: 96
+
+competition:
+  days: 3                     # เก็บผลจริงหลังเปิดการแข่ง 3 วัน (~190 รอบช่วง 06-22) แล้วตัดสิน
+  cooldown_days: 2            # หลังตัดสิน พัก 2 วัน (เตือนได้แต่ไม่เปิดการแข่งใหม่) กันสลับไปมา
+  min_delta_pr_auc: 0.005     # gate เหมือนรุ่น batch: ΔPR-AUC >= 0.005
+  min_days_won: 2             # ชนะอย่างน้อย 2 ใน 3 วัน
+  max_onset_drop: 0.005       # PR-AUC การติดใหม่ห้ามแย่ลงเกิน 0.005 (guardrail H1)
+  max_brier_increase: 0.002
+
+evaluate:
+  top_k: 50
+  rolling_ticks: 64           # เส้น PR-AUC = เฉลี่ยเคลื่อนที่ 64 รอบ (1 วันช่วง 06-22)

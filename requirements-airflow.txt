@@ -1,0 +1,15 @@
+duckdb
+pandera[polars]
+polars
+openmeteo-requests
+requests-cache
+retry-requests
+# online ML system (dags/bkk_online_*.py -> src/bkk_traffic/online)
+pandas
+numpy
+pyarrow
+pyyaml
+joblib
+scikit-learn
+lightgbm
+mlflow

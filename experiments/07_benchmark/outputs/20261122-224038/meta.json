@@ -1,0 +1,115 @@
+{
+  "run_id": "20261122-224038",
+  "n_rows": 3339280,
+  "n_base_rows": 3339280,
+  "eval_hours": [
+    6,
+    22
+  ],
+  "ref": "B2 historical profile",
+  "runs06": {
+    "raw": "20261122-183224",
+    "oof": "20261122-223211"
+  },
+  "match_06": {
+    "06 20261122-183224 (hist raw)": 1.0,
+    "06 20261122-223211 (hist oof)": 1.0
+  },
+  "models": [
+    {
+      "name": "B0 prior (random)",
+      "kind": "baseline",
+      "col": "s_prior",
+      "thr": 0.22940087562072106,
+      "prob": true,
+      "source": "notebooks/02"
+    },
+    {
+      "name": "B1 persistence",
+      "kind": "baseline",
+      "col": "s_persist",
+      "thr": 1.0,
+      "prob": false,
+      "source": "notebooks/02"
+    },
+    {
+      "name": "B1c persistence (1-ratio)",
+      "kind": "baseline",
+      "col": "s_persist_ratio",
+      "thr": 0.41829997301101685,
+      "prob": false,
+      "source": "notebooks/02"
+    },
+    {
+      "name": "B2 historical profile",
+      "kind": "baseline",
+      "col": "p_b2",
+      "thr": 0.28850001096725464,
+      "prob": true,
+      "source": "notebooks/02"
+    },
+    {
+      "name": "B3 logistic regression",
+      "kind": "model",
+      "col": "p_b3",
+      "thr": 0.23133525491123913,
+      "prob": true,
+      "source": "notebooks/02 (38 features)"
+    },
+    {
+      "name": "06 logistic now+hist (raw)",
+      "kind": "model",
+      "col": "s06_logit_raw",
+      "thr": 0.22414110600948334,
+      "prob": true,
+      "source": "06/20261122-183224 (6 features)"
+    },
+    {
+      "name": "06 LightGBM (hist raw)",
+      "kind": "model",
+      "col": "s06_lgbm_raw",
+      "thr": 0.3046329617500305,
+      "prob": true,
+      "source": "06/20261122-183224"
+    },
+    {
+      "name": "06 logistic now+hist (oof)",
+      "kind": "model",
+      "col": "s06_logit_oof",
+      "thr": 0.24524880945682526,
+      "prob": true,
+      "source": "06/20261122-223211 (6 features)"
+    },
+    {
+      "name": "06 LightGBM (hist oof)",
+      "kind": "model",
+      "col": "s06_lgbm_oof",
+      "thr": 0.28818652033805847,
+      "prob": true,
+      "source": "06/20261122-223211"
+    },
+    {
+      "name": "v1 LightGBM (oof hist)",
+      "kind": "model",
+      "col": "p_lgbm",
+      "thr": 0.2794302451676216,
+      "prob": true,
+      "source": "notebooks/03-04"
+    },
+    {
+      "name": "v2 LGBM+XGB ensemble",
+      "kind": "model",
+      "col": "p_v2",
+      "thr": 0.2918096891084403,
+      "prob": true,
+      "source": "notebooks/06 (train+valid, CV3 threshold)"
+    }
+  ],
+  "ks": [
+    20,
+    50,
+    100
+  ],
+  "n_boot": 10000,
+  "runtime_seconds": 124.1
+}

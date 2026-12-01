@@ -1,0 +1,72 @@
+# 06_congestion_1h: ค่าเฉพาะการทดลองนี้
+# ค่าที่ทีมใช้ร่วมกันอ่านจาก configs/config.yaml (split, seed, eval_hours [6,22), peak_hours, rain_mm, duckdb)
+# ห้ามแก้ค่าเหล่านั้นที่นี่
+
+data:
+  db: data/duck/bkk_traffic_features.duckdb   # ตามโจทย์ (ไฟล์ต้นฉบับ ไม่ใช่ _clean) เปิดแบบ read-only
+  table: gold.ml_features_15m
+  names_db: data/duck/bkk_traffic.duckdb       # silver.dim_segment ให้ชื่อถนน ถ้าไม่มีไฟล์ก็รันได้ (ไม่มีชื่อ)
+  split_labels: {train: train, val: valid, test: test}   # ตารางนี้เรียก validation ว่า "valid"
+  # clean.ipynb: ความเร็ว > 3 เท่าของ free-flow เป็นไปไม่ได้ จึงตัดแถวที่ ratio ปัจจุบันหรือ target > 3
+  # (ตารางนี้ยังไม่ผ่าน clean) ค่า null ของ lag / downstream ไม่เติม เพราะ LightGBM รับ NaN ได้
+  max_ratio: 3.0
+  # hist_* (historical profile) ของแถว train:
+  #   oof = out-of-fold ตามบล็อก 7 วัน x 5 fold (bkk_traffic.features_2.build_sql, SQL เดียวกับ experiments/notebooks)
+  #   raw = ใช้ hist ใน gold ตรง ๆ ซึ่งเฉลี่ยจาก train ทุกวัน -> label ของแถวตัวเองอยู่ใน feature
+  # เลือก oof (2026-11-22): notebooks/03 วัดบน valid ได้ oof > raw +0.007 PR-AUC และรัน 06 ครั้งแรก (raw)
+  # LightGBM หยุดที่ 51 รอบ, hist มี gain 85% = อาการพึ่ง hist เกินจริง; val/test ได้ profile จาก train ทั้งหมดเหมือนเดิม
+  hist: oof
+
+sample:
+  # train ที่มี target มี ~12M แถว: 2M แถว x ~85 คอลัมน์ float32 = ~0.7 GB + LightGBM dataset ~0.3 GB
+  # (RAM ว่างประมาณ 4 GB) ผลใน experiments/test ที่ 1M แถวยังดีขึ้นอยู่ จึงใช้ 2M; ถ้า MemoryError ให้ใช้ --train-rows 1000000
+  train_rows: 2000000
+  # val ใช้ทำ early stopping และเลือก threshold (F1 สูงสุด) มีแถวติด ~150k ที่ 600k แถว -> SE ของ F1 ~0.001
+  val_rows: 600000
+
+lightgbm:
+  objective: binary          # คำถามคือ "ติด / ไม่ติด" จึงทาย P(ติด) ตรง ๆ ไม่ผ่าน ratio
+  learning_rate: 0.05
+  num_leaves: 127
+  min_data_in_leaf: 500      # 2M แถว: leaf ละ >= 500 แถว (~0.025%) กัน overfit กับ segment ที่มีข้อมูลน้อย
+  feature_fraction: 0.8
+  bagging_fraction: 0.8
+  bagging_freq: 1
+  lambda_l2: 1.0
+  num_boost_round: 3000
+  early_stopping_rounds: 100 # หยุดตาม binary_logloss บน val
+  num_threads: 4
+
+logit:
+  # B2: logistic regression ใช้แค่ "ตอนนี้" + "ปกติช่วงนี้" ถ้า LightGBM ชนะ B2 ไม่ได้
+  # แปลว่า feature อื่น (ถนนข้างเคียง ฝน ปฏิทิน Traffy) ไม่ได้ช่วยตอบคำถามนี้
+  features:
+    - ratio
+    - ratio_roll_mean_1h
+    - congested_slots_last_1h
+    - hist_pct_congested_t60
+    - hist_avg_ratio_t60
+    - ratio_vs_hist_t
+  C: 1.0
+
+evaluate:
+  # ช่วง 06-22 มี segment ที่มี target ~1,780 ต่อรอบ 15 นาที (2.74M แถว / 24 วัน / 64 รอบ)
+  # K = จำนวนถนนที่ "แจ้งเตือน" ต่อรอบ: 50-500 = 3-28% ของถนนที่มีข้อมูล (อัตราติดจริง ~26%)
+  precision_at_k: [50, 100, 200, 500]
+  usually_free_max: 0.2      # hist_pct_congested_t60 < 0.2: ช่วงเวลานี้ติดไม่ถึง 1 ใน 5 วัน = "ติดผิดปกติ" ถ้าติด
+  usually_jammed_min: 0.5    # >= 0.5: ช่วงเวลานี้ติดเกินครึ่งของวัน
+  n_bootstrap: 10000         # bootstrap ระดับวัน (24 วัน test) เพราะแถวในวันเดียวกันไม่อิสระต่อกัน
+  calibration_bins: 10
+  # ทาย test ทีละ 6 วัน (4 query): profile แบบ oof ถูกคำนวณใหม่ทุก query จาก train ~12M แถว
+  # ทีละวัน = 24 ครั้ง (ช้า) · ทั้ง test ครั้งเดียว = ~1.1 GB เฉพาะ feature (RAM ไม่พอเผื่อ)
+  test_chunk_days: 6
+
+segments:
+  # ประเมินราย segment บน test ช่วง 06-22 (สูงสุด 24 วัน x 64 รอบ = 1,536 แถว)
+  min_rows: 300              # < 300 แถว (~20% ของรอบทั้งหมด) ข้อมูลน้อยเกินจะสรุปราย segment
+  min_class_rows: 30         # ต้องมีทั้งติดและไม่ติด >= 30 แถว ถึงคำนวณ AUC (CI ของ AUC ~ +-0.1)
+  rarely_jammed_max: 0.05    # ติด < 5% ของเวลา: ทาย "ไม่ติด" ตลอดก็ถูกเกือบหมด
+  mostly_jammed_min: 0.80    # ติด >= 80% ของเวลา: ทาย "ติด" ตลอดก็ถูกเกือบหมด
+  auc_good: 0.80             # เกณฑ์ทั่วไป (Hosmer & Lemeshow): AUC >= 0.8 แยกได้ดี, 0.7-0.8 พอใช้
+  auc_ok: 0.70
+  top_n_listed: 20           # จำนวนถนนที่แสดงชื่อใน summary.md ต่อกลุ่ม

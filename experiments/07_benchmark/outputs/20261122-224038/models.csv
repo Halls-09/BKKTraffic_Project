@@ -1,0 +1,12 @@
+﻿name,kind,col,thr,prob,source
+B0 prior (random),baseline,s_prior,0.22940087562072106,True,notebooks/02
+B1 persistence,baseline,s_persist,1.0,False,notebooks/02
+B1c persistence (1-ratio),baseline,s_persist_ratio,0.41829997301101685,False,notebooks/02
+B2 historical profile,baseline,p_b2,0.28850001096725464,True,notebooks/02
+B3 logistic regression,model,p_b3,0.23133525491123913,True,notebooks/02 (38 features)
+06 logistic now+hist (raw),model,s06_logit_raw,0.22414110600948334,True,06/20261122-183224 (6 features)
+06 LightGBM (hist raw),model,s06_lgbm_raw,0.3046329617500305,True,06/20261122-183224
+06 logistic now+hist (oof),model,s06_logit_oof,0.24524880945682526,True,06/20261122-223211 (6 features)
+06 LightGBM (hist oof),model,s06_lgbm_oof,0.28818652033805847,True,06/20261122-223211
+v1 LightGBM (oof hist),model,p_lgbm,0.2794302451676216,True,notebooks/03-04
+v2 LGBM+XGB ensemble,model,p_v2,0.2918096891084403,True,"notebooks/06 (train+valid, CV3 threshold)"

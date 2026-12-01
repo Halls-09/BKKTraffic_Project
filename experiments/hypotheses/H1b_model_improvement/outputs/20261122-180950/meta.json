@@ -1,0 +1,65 @@
+{
+  "hypothesis": "H1b",
+  "smoke": false,
+  "train_rows": {
+    "2M": 2000000,
+    "6M": 6000000
+  },
+  "tune_rows": 300000,
+  "select_rows": 1500000,
+  "val_split": "2022-08-31",
+  "candidates": {
+    "C0_ref": [
+      "2M",
+      {}
+    ],
+    "C1_l1": [
+      "2M",
+      {
+        "objective": "regression_l1"
+      }
+    ],
+    "C2_residual": [
+      "2M",
+      {
+        "residual": true
+      }
+    ],
+    "C3_onset_w3": [
+      "2M",
+      {
+        "onset_weight": 3.0
+      }
+    ],
+    "C4_capacity": [
+      "2M",
+      {
+        "params": {
+          "num_leaves": 255,
+          "learning_rate": 0.03,
+          "min_data_in_leaf": 100
+        },
+        "rounds": 6000
+      }
+    ],
+    "C5_6M": [
+      "6M",
+      {}
+    ]
+  },
+  "winners_on_val": [
+    "C1_l1"
+  ],
+  "chosen": "C1_l1",
+  "seeds_final": [
+    42,
+    43,
+    44
+  ],
+  "margins": {
+    "mae": 0.0005,
+    "f1": 0.001
+  },
+  "verdict_h1_original_criteria": "ยอมรับบางส่วน",
+  "rule": "เลือกบน val ครึ่งหลังเท่านั้น; test ใช้ครั้งเดียวในส่วน C; เกณฑ์ H1 เดิม (F1 และ recall_onset > B1, Holm); MAE = guardrail"
+}

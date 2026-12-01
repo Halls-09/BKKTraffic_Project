@@ -5,6 +5,8 @@ __pycache__/
 .env
 mlruns/
 mlartifacts/
+mlflow.db
+experiments/*/outputs/*/*.joblib
 *.parquet
 
 data/**
@@ -15,3 +17,12 @@ data/raw/**
 data/interim/**
 data/processed/**
 data/external/**
+
+# Airflow (Docker)
+logs/
+.env.airflow
+
+# Large generated artifacts (pre-commit limit 5 MB): rebuild from the notebooks / train scripts
+models/lgbm_cls.txt
+experiments/*/outputs/*/lightgbm_model.txt
+experiments/05_traffic_maps/figures/*.html

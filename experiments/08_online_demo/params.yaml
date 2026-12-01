@@ -1,0 +1,49 @@
+# 08_online_demo: replay ช่วง test ทีละ 15 นาที ให้โมเดลเรียนจาก label ที่เพิ่งมาถึง (prequential: ทายก่อน แล้วค่อยเรียน)
+# ค่าที่ทีมใช้ร่วม (eval_hours, seed) อ่านจาก configs/config.yaml
+
+data:
+  # ไฟล์ clean = แถวเดียวกับ v1 / v2 และ benchmark 07 (3,339,280 แถว test) จึงใช้ v1 เป็นเส้นอ้างอิงแบบ frozen ได้
+  db: data/duck/bkk_traffic_features_clean.duckdb
+  names_db: data/duck/bkk_traffic.duckdb          # silver.dim_segment: ชื่อถนน (ไม่มีก็รันได้)
+  static_predictions: reports/test_predictions.parquet   # p_lgbm = v1 LightGBM (เทรนถึง 23 ส.ค. แล้วไม่อัปเดต)
+  # แถว train สำหรับ warm start ของ SGD: 2% = ~240k แถว; hist แบบ out-of-fold (features_2) กัน label รั่ว
+  warm_sample_frac: 0.02
+
+stream:
+  # label ของช่วง [ts+60, ts+75) รู้ค่าที่ ts+75 ส่วนการพยากรณ์ออกที่ ts+15
+  # -> ณ รอบ ts_k เรียนได้เฉพาะแถวที่ ts <= ts_k - 60 นาที (ช้ากว่าเวลาออกพยากรณ์ 4 รอบ)
+  label_delay_minutes: 60
+  min_profile_obs: 2       # ช่อง (ถนน, ช่วงเวลา, ประเภทวัน) ที่มีข้อมูล < 2 ครั้ง = ไม่รู้ค่า (เท่ากับ features_2)
+
+online_sgd:
+  # logistic regression ที่อัปเดตได้ทีละ batch (SGDClassifier.partial_fit) + profile 5 ตัวที่คำนวณ online
+  # เลือก feature ที่ "ตอนนี้" + "ถนนข้างเคียง" + "ฝน" + "เวลา" ไม่ใช้ category (one-hot ทำ online ยาก)
+  base_features:
+    - ratio
+    - ratio_roll_mean_1h
+    - congested_slots_last_1h
+    - ratio_lag_15m
+    - ratio_diff_15m
+    - downstream_avg_ratio_t
+    - downstream_pct_congested_t
+    - district_avg_ratio_t
+    - district_pct_congested_t
+    - precip_mm
+    - precip_3h_mm
+    - target_hour_sin
+    - target_hour_cos
+    - is_weekend
+    - is_holiday
+    - free_flow_kmh
+  alpha: 1.0e-5            # L2 เบา: feature 21 ตัวกับข้อมูลหลักแสน ไม่ต้อง regularize มาก
+  warm_eta0: 0.01          # warm start บน train: learning rate คงที่ 3 รอบ
+  warm_epochs: 3
+  warm_batch: 5000
+  # ต่อรอบ 15 นาทีมี label ใหม่ ~1,570 แถว -> 0.002 x 1,570 update ต่อรอบ ปรับตัวได้ในระดับชั่วโมง-วัน
+  # ปรับได้ใน sidebar ของ app (สูง = ไวแต่แกว่ง, ต่ำ = นิ่งแต่ปรับช้า)
+  online_eta0: 0.002
+
+evaluate:
+  top_k: 50                # precision@K ของรอบที่เพิ่งรู้ผล (เท่ากับ P@50 ใน benchmark 07)
+  rolling_ticks: 64        # เฉลี่ยเคลื่อนที่ของ PR-AUC รายรอบ = 64 รอบในช่วง 06-22 = 1 วัน
+  n_bootstrap: 10000

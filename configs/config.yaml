@@ -1,0 +1,155 @@
+# ค่าที่ทุกคนในทีมและทุก pipeline ต้องใช้ตรงกัน ห้าม hard-code ค่าเหล่านี้ในโค้ดหรือ notebook
+# path ทั้งหมดเป็น relative กับ root ของโปรเจกต์ (บนเครื่อง = โฟลเดอร์โปรเจกต์, ใน Airflow container = /opt/airflow)
+
+project:
+  timezone: Asia/Bangkok
+  seed: 42
+
+period:
+  start: "2022-06-01"
+  end: "2022-09-30"
+
+split:                      # temporal split (proposal ข้อ 0)
+  train: ["2022-06-01", "2022-08-23"]
+  val:   ["2022-08-24", "2022-09-06"]
+  test:  ["2022-09-07", "2022-09-30"]
+
+target:
+  bucket_minutes: 15        # หน่วยวิเคราะห์ = segment x 15 นาที (ถ่วงน้ำหนักจาก snapshot 10 นาที)
+  horizon_minutes: 60
+  congestion_threshold: 0.5 # ratio < 0.5 = "ติด"
+  freeflow_quantile: 0.90   # free-flow = p90 ของความเร็วช่วง train เท่านั้น
+
+paths:
+  raw_itic: data/raw/real/iTIC_Historical_Traffic
+  raw_location: data/raw/real/iTIC_Location_Table/iTIC Location Table
+  raw_weather: data/raw/real/Open-Meteo
+  raw_holidays: data/raw/real/Bot_holidays/Bot_holidays
+  raw_districts: data/raw/real/Bkk_districts/Bkk_districts
+  raw_traffy_static: data/raw/traffy_district_static_train.csv  # Traffy ต่อเขต คำนวณจาก train เท่านั้น (ทีมสร้าง)
+  raw_calendar: data/raw/calendar_daily.csv   # ปฏิทินที่ทีมสร้างเอง (วันหยุดราชการ, วันเงินเดือนออก, เปิดเทอม)
+  bronze: data/bronze
+  silver: data/silver
+  gold: data/gold
+  quarantine: data/quarantine
+  manifest: data/bronze/_manifest   # checksum ของไฟล์ raw ทุกไฟล์ที่ ingest
+  warehouse: data/warehouse/bkk.duckdb
+
+itic:
+  expected_columns:         # header ของไฟล์ดิบ (ตามลำดับ)
+    - snapshot_time
+    - event_time
+    - event_id
+    - from_loc
+    - from_offset
+    - from_dir
+    - to_loc
+    - to_offset
+    - to_dir
+    - event_code
+    - quant_type
+    - quantity
+    - link_speed
+    - adm2_pcode
+    - adm2_name
+    - description
+  swap_event_time_and_id: true   # header ของ iTIC สลับ event_time กับ event_id (พบตอน EDA)
+  snapshot_minutes: 10
+  expected_constants:       # ค่าที่เหมือนกันทุกแถวในข้อมูลชุดนี้ ถ้าเปลี่ยนแปลว่า feed เปลี่ยนรูปแบบ
+    event_code: A12
+    quant_type: "51"
+  level_letters: {L: 1, M: 2, H: 3}   # ตัวอักษรช่องที่ 2 ของ description ต้องตรงกับ quantity
+
+validate:
+  itic:
+    speed_range: [0, 150]           # proposal 4.2: km/h
+    max_quarantine_share: 0.01      # ถ้าแถวเสียเกิน 1% ของวัน ให้หยุดทั้งวัน (ปกติราว 0.02%)
+
+reference:                  # ingest/reference.py
+  weather:
+    timezone: Asia/Bangkok    # ตรวจแล้ว: อุณหภูมิเฉลี่ยสูงสุด 13:00 ต่ำสุด 06:00 จึงเป็นเวลาท้องถิ่น
+    time_label: end_of_hour   # precipitation = ปริมาณฝนของชั่วโมงก่อนหน้า (ค่า 10:00 = ฝน 09:00-10:00)
+  coverage:
+    # proposal 4.2 ให้ทุก loc มีใน Location Table แต่มี 25 จาก 4,047 รหัส (0.6%) ที่ไม่มีในตารางไหนเลย
+    # จึงยอมให้ขาดได้ไม่เกิน 1% และเก็บรายการรหัสที่ขาดไว้ใน coverage.json
+    max_unmatched_loc_share: 0.01
+
+transform:
+  itic:                     # transform/itic_15min.py
+    jump_kmh: 60            # proposal 4.2: ความเร็วกระโดดเกิน 60 กม./ชม. ใน 15 นาที -> flag (ไม่ลบ)
+    # D3/D4: segment ที่เป็น target ของโมเดล (ตัดสินใจ 2026-11-21)
+    #   completeness = สัดส่วนช่วง 15 นาทีที่มีข้อมูล ในช่วง train เฉพาะ eval_hours
+    #   >= 0.5 เหลือ 4,117 จาก 6,593 segment และเก็บข้อมูล train ไว้ ~85% (0.8 เหลือ 2,389 / 58%)
+    #   segment ที่ไม่ผ่านยังอยู่ใน silver และใช้เป็น feature ถนนข้างเคียงได้
+    completeness_min: 0.5
+    eval_hours: [6, 22]     # D5: [06:00, 22:00) ช่วงที่ใช้รายงาน metric หลัก
+    min_train_buckets: 1000 # ต้องมีข้อมูลพอคำนวณ free-flow (P90) ได้น่าเชื่อถือ
+
+gold:                       # features/gold.py
+  n_lags: 8                 # ratio ย้อนหลัง 0..7 ช่วง (0-105 นาที)
+  last_obs_max_hours: 6     # last_ratio ใช้ค่าล่าสุดที่เก่าไม่เกิน 6 ชม.
+  hist_min_n: 3             # historical average ระดับช่วง 15 นาที ต้องมี >= 3 วัน ไม่งั้นใช้ระดับชั่วโมง
+  ratio_plausible_max: 1.2  # proposal 4.2: ratio > 1.2 -> flag (y_ratio_gt_max) ไม่ลบ
+  # D1 (2026-11-21): target = ratio ของช่วงเดียว [t+45, t+60) ตาม proposal (ไม่เฉลี่ยหลายช่วง)
+  # D2 (2026-11-21): ใช้ปฏิทินราชการ (calendar_team); is_bank_holiday เป็น feature แยก
+
+evaluate:                   # models/evaluate.py (metric หลักใช้ช่วง transform.itic.eval_hours)
+  peak_hours: [7, 8, 16, 17, 18, 19]   # ช่วงเร่งด่วน (EDA: พีค 08:00 และ 17-18 น.) -> f1_peak
+  rain_mm: 1.0                         # H2: ชั่วโมงที่ฝน > 1 มม./ชม. ณ เวลาออกพยากรณ์ -> f1_rain
+
+duckdb:
+  memory_limit: 2GB         # ต้องต่ำกว่า RAM ที่ให้ Docker Desktop
+  threads: 2
+
+online:                     # src/bkk_traffic/online: ระบบ online ML (ทายทุก 15 นาที + เรียนต่อเนื่อง + retrain กลางคืน)
+  # ข้อมูลเป็นข้อมูลย้อนหลัง: "เวลาปัจจุบัน" ของระบบ = เวลาของ DAG run (backfill = replay) ทุกขั้นใช้เฉพาะข้อมูลที่รู้แล้ว ณ เวลานั้น
+  source_db: data/duck/bkk_traffic_features_clean.duckdb   # gold ที่ clean แล้ว (ตารางเดียวกับ benchmark)
+  db: data/online/online.duckdb       # predictions, metrics, drift, events, historical profile ปัจจุบัน
+  state_dir: data/online/state        # SGD online learner + cache ของโมเดล
+  mlflow_uri: data/online/mlflow.db   # Model Registry ของระบบนี้ (อยู่ใน data/ จึงเห็นได้ทั้งในเครื่องและใน Airflow container)
+  model_name: bkk-congestion-1h
+  start: "2022-08-24"       # วันแรกที่ระบบเปิดใช้งาน = วันแรกของ validation · champion แรกเทรนจาก train (1 มิ.ย.-23 ส.ค.)
+  end: "2022-09-30"
+  label_delay_minutes: 60   # ผลของช่วง [ts+60, ts+75) รู้ที่ ts+75 = 60 นาทีหลังเวลาออกพยากรณ์ (ts+15)
+  top_k: 50
+  nightly_at: "01:30"       # ผลของการพยากรณ์ที่ออกถึง 23:45 รู้ครบตอน 00:45 จึงวัดผลของวันได้ครบหลัง 01:00
+  retrain:
+    # drift lab แบบ batch (09, 10 สัปดาห์): retrain ทุกสัปดาห์ PR-AUC 0.670 vs ไม่ retrain 0.660 -> ทุก 7 วัน
+    # หรือเร็วกว่านั้นเมื่อมีสัญญาณ drift / ผลตก
+    every_days: 7
+    sample_frac: 0.10       # notebooks/03: 10% -> 30% ได้แค่ +0.003 แต่ช้ากว่า 3 เท่า
+    holdout_days: 3         # 3 วันท้ายของ window ใช้ early stopping + เลือก threshold
+  shadow_days: 3            # challenger ทายคู่กับ champion 3 วันก่อนตัดสิน
+  gate:                     # เหมือน drift lab: ต้องผ่านครบทุกข้อถึง promote ("ชนะไม่ชัด -> ไม่ deploy")
+    min_delta_pr_auc: 0.005
+    min_days_won: 2         # จาก shadow_days วัน
+    max_onset_drop: 0.005
+    max_brier_increase: 0.002
+  drift:
+    psi_bins: 10
+    psi_major: 0.25         # เกณฑ์ PSI ที่ใช้ทั่วไป: > 0.25 เปลี่ยนมาก
+    top_features: 15        # นับเฉพาะ feature สำคัญของ champion (กันเตือนพร่ำเพรื่อจากฝน)
+    min_major_features: 2
+    label_shift: 0.03       # |อัตราติดของวัน - อัตราติดตอนเทรน|
+    pr_auc_drop: 0.03       # PR-AUC ของวันต่ำกว่า holdout ของ champion
+    # feature ที่เปลี่ยนตามปฏิทินอยู่แล้ว ไม่นับเป็น drift (drift lab แบบ batch: prof_n เตือนหลอก 2 ครั้ง)
+    exclude: [target_hour, target_minute, target_hour_sin, target_hour_cos, hour, minute, dow, dow_sin, dow_cos,
+              is_weekend, is_friday, is_holiday, is_bank_holiday, is_working_day, is_payday, is_friday_evening,
+              is_payday_evening, day_type]
+  sgd:                      # online learner: logistic SGD ที่ partial_fit ทุก 15 นาที (ทายคู่ไว้ในฐานะ shadow)
+    alpha: 1.0e-5
+    warm_eta0: 0.01
+    online_eta0: 0.002      # ~1,500 label ต่อรอบ: ปรับตัวระดับชั่วโมง-วัน (08_online_demo)
+    warm_sample_frac: 0.02
+  lightgbm:                 # config ที่ชนะใน notebooks/03 (E4a) · lr 0.1 เพราะต้องเทรนซ้ำทุกสัปดาห์
+    objective: binary
+    learning_rate: 0.1
+    num_leaves: 63
+    min_data_in_leaf: 500
+    lambda_l2: 5.0
+    feature_fraction: 0.8
+    bagging_fraction: 0.8
+    bagging_freq: 1
+    num_threads: 4
+    num_boost_round: 800
+    early_stopping_rounds: 50
