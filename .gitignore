@@ -1,26 +1,35 @@
 .venv/
 __pycache__/
+*.pyc
 .ipynb_checkpoints/
 .ruff_cache/
 .env
+.env.airflow
 mlruns/
 mlartifacts/
 mlflow.db
 experiments/*/outputs/*/*.joblib
-*.parquet
+airflow_home/
 
+# Data: ห้าม commit ข้อมูลดิบ / ข้อมูลที่ประมวลผลแล้ว
 data/**
 !data/**/
 !data/**/.gitkeep
-
 data/raw/**
 data/interim/**
 data/processed/**
 data/external/**
+*.parquet
+*.csv.gz
 
-# Airflow (Docker)
-logs/
-.env.airflow
+# Logs: Airflow runtime ignore ทั้งหมด ยกเว้น manifest (checksum ของ raw)
+logs/*
+!logs/manifest.jsonl
+!logs/audit/
+!logs/quality/
+logs/audit/*
+logs/quality/*
+!logs/**/.gitkeep
 
 # Large generated artifacts (pre-commit limit 5 MB): rebuild from the notebooks / train scripts
 models/lgbm_cls.txt
